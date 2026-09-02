@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario Metacognitivo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <p class="eyebrow"> &middot; Diario Metacognitivo</p>
+        <h1>Diario Metacognitivo</h1>
+        <p class="tagline">Registra lo aprendido y traza tu camino hacia un Portafolio mejor organizado.</p>
+    </header>
+
+    <div class="container">
+        <form id="diaryForm">
+            <div class="form-row">
+                <div>
+                    <label for="fecha">Fecha de la Clase</label>
+                    <input type="date" id="fecha" required>
+                </div>
+                <div>
+                    <label for="materia">Materia</label>
+                    <select id="materia" required>
+                        <option value="Desarrollo de Software II">Desarrollo de Software II</option>
+                        <option value="Fundamentos de Matemática II">Fundamentos de Matemática II</option>
+                        <option value="Base de Datos I">Base de Datos I</option>
+                        <option value="Estructura de Datos I">Estructura de Datos I</option>
+                        <option value="Inglés II">Inglés II</option>
+                        <option value="Trabajo en Equipo y Liderazgo">Trabajo en Equipo y Liderazgo</option>
+                    </select>
+                </div>
+            </div>
+
+            <label for="tema">Tema / Contenido</label>
+            <input type="text" id="tema" placeholder="Ej. Introducción a los arreglos" required>
+
+            <label for="aprendi">¿Qué aprendí hoy?</label>
+            <textarea id="aprendi" placeholder="Describe lo nuevo que aprendiste..." required></textarea>
+
+            <label for="dificultad">¿Qué se me dificultó?</label>
+            <textarea id="dificultad" placeholder="Señala los puntos que te costaron..." required></textarea>
+
+            <label for="estrategia">Estrategia / Plan de Acción</label>
+            <textarea id="estrategia" placeholder="¿Cómo vas a reforzar lo aprendido?" required></textarea>
+
+            <label for="nivel">Nivel de Comprensión (1-5)</label>
+            <input type="number" id="nivel" min="1" max="5" value="3" required>
+
+            <button type="submit" class="btn btn-primary" id="submitBtn">Guardar Entrada</button>
+            <p id="editIndicator" style="display:none">Editando entrada... <span id="editTema"></span></p>
+            <button type="button" id="cancelEditBtn" class="btn btn-cancel" style="display:none">Cancelar Edición</button>
+        </form>
+        <div id="message"></div>
+    </div>
+
+    <div class="container history-container">
+        <div class="history-header">
+            <h2>Historial</h2>
+            <div class="history-controls">
+                <select id="filtroMateria">
+                    <option value="">Todas las materias</option>
+                </select>
+                <button type="button" id="exportBtn" class="btn">Exportar PDF</button>
+            </div>
+        </div>
+        <div id="entriesList"></div>
+        <p id="emptyState">Aún no hay entradas registradas.</p>
+    </div>
+    <script src="node_modules/jspdf/dist/jspdf.umd.min.js"></script>
+    <script src="node_modules/jspdf-autotable/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
