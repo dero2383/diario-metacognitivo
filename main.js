@@ -3,9 +3,14 @@ const path = require('path');
 const fs = require('fs');
 
 const STORAGE_KEY = 'diarioMetacognitivo_entradas';
+const STORAGE_KEY_MATERIAS = 'diarioMetacognitivo_materias';
 
 function getDataFile() {
     return path.join(app.getPath('userData'), 'entradas.json');
+}
+
+function getMateriasFile() {
+    return path.join(app.getPath('userData'), 'materias.json');
 }
 
 function cargarEntradas() {
@@ -23,6 +28,23 @@ function guardarEntradas(entradas) {
         fs.mkdirSync(dir, { recursive: true });
     }
     fs.writeFileSync(getDataFile(), JSON.stringify(entradas, null, 2), 'utf-8');
+}
+
+function cargarMaterias() {
+    try {
+        const data = fs.readFileSync(getMateriasFile(), 'utf-8');
+        return JSON.parse(data);
+    } catch {
+        return [];
+    }
+}
+
+function guardarMaterias(materias) {
+    const dir = path.dirname(getMateriasFile());
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(getMateriasFile(), JSON.stringify(materias, null, 2), 'utf-8');
 }
 
 function createWindow() {
@@ -46,6 +68,11 @@ function createWindow() {
 ipcMain.handle('cargar-entradas', () => cargarEntradas());
 ipcMain.handle('guardar-entradas', (_event, entradas) => {
     guardarEntradas(entradas);
+});
+
+ipcMain.handle('cargar-materias', () => cargarMaterias());
+ipcMain.handle('guardar-materias', (_event, materias) => {
+    guardarMaterias(materias);
 });
 
 app.whenReady().then(() => {

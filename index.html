@@ -25,14 +25,7 @@
                 </div>
                 <div>
                     <label for="materia">Materia</label>
-                    <select id="materia" required>
-                        <option value="Desarrollo de Software II">Desarrollo de Software II</option>
-                        <option value="Fundamentos de Matemática II">Fundamentos de Matemática II</option>
-                        <option value="Base de Datos I">Base de Datos I</option>
-                        <option value="Estructura de Datos I">Estructura de Datos I</option>
-                        <option value="Inglés II">Inglés II</option>
-                        <option value="Trabajo en Equipo y Liderazgo">Trabajo en Equipo y Liderazgo</option>
-                    </select>
+                    <select id="materia" required></select>
                 </div>
             </div>
 
@@ -66,7 +59,15 @@
                     <option value="">Todas las materias</option>
                 </select>
                 <button type="button" id="exportBtn" class="btn">Exportar PDF</button>
+                <button type="button" id="manageMateriasBtn" class="btn">Materias</button>
             </div>
+        </div>
+        <div id="materiasPanel" style="display:none">
+            <div class="materias-add">
+                <input type="text" id="nuevaMateria" placeholder="Nombre de la nueva materia" maxlength="60">
+                <button type="button" id="addMateriaBtn" class="btn">Agregar</button>
+            </div>
+            <div id="materiasList"></div>
         </div>
         <div id="entriesList"></div>
         <p id="emptyState">Aún no hay entradas registradas.</p>

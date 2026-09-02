@@ -1,8 +1,9 @@
 const STORAGE_KEY = 'diarioMetacognitivo_entradas';
+const STORAGE_KEY_MATERIAS = 'diarioMetacognitivo_materias';
 
 let entradaEditandoId = null;
 
-const materias = [
+const MATERIAS_POR_DEFECTO = [
     'Desarrollo de Software II',
     'Fundamentos de Matemática II',
     'Base de Datos I',
@@ -31,6 +32,30 @@ function guardarEntradas(entradas) {
         return window.diaryAPI.guardar(entradas);
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entradas));
+    return Promise.resolve();
+}
+
+// ---------- Materias ----------
+
+async function cargarMaterias() {
+    if (enElectron) {
+        const lista = await window.diaryAPI.cargarMaterias();
+        return Array.isArray(lista) && lista.length ? lista : MATERIAS_POR_DEFECTO.slice();
+    }
+    try {
+        const lista = JSON.parse(localStorage.getItem(STORAGE_KEY_MATERIAS));
+        if (Array.isArray(lista) && lista.length) return lista;
+    } catch {
+        // ignorar
+    }
+    return MATERIAS_POR_DEFECTO.slice();
+}
+
+function guardarMaterias(materias) {
+    if (enElectron) {
+        return window.diaryAPI.guardarMaterias(materias);
+    }
+    localStorage.setItem(STORAGE_KEY_MATERIAS, JSON.stringify(materias));
     return Promise.resolve();
 }
 
@@ -244,17 +269,116 @@ document.getElementById('exportBtn').addEventListener('click', async function() 
     doc.save('diario_metacognitivo.pdf');
 });
 
-// ---------- Inicio ----------
+// ---------- Materias: UI ----------
 
-(function poblarFiltro() {
+async function renderizarMaterias() {
+    const lista = await cargarMaterias();
+
+    const selectForm = document.getElementById('materia');
+    const materiaActual = selectForm.value;
+    selectForm.innerHTML = '';
+    lista.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        selectForm.appendChild(opt);
+    });
+    if (lista.includes(materiaActual)) selectForm.value = materiaActual;
+
     const filtro = document.getElementById('filtroMateria');
-    materias.forEach(m => {
+    const filtroActual = filtro.value;
+    filtro.innerHTML = '';
+    const optTodas = document.createElement('option');
+    optTodas.value = '';
+    optTodas.textContent = 'Todas las materias';
+    filtro.appendChild(optTodas);
+    lista.forEach(m => {
         const opt = document.createElement('option');
         opt.value = m;
         opt.textContent = m;
         filtro.appendChild(opt);
     });
-})();
+    if (filtroActual) filtro.value = filtroActual;
+
+    const listaMaterias = document.getElementById('materiasList');
+    listaMaterias.innerHTML = '';
+    lista.forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'materia-item';
+
+        const span = document.createElement('span');
+        span.textContent = m;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'remove-materia-btn';
+        btn.textContent = 'Eliminar';
+        btn.dataset.nombre = m;
+
+        item.appendChild(span);
+        item.appendChild(btn);
+        listaMaterias.appendChild(item);
+    });
+}
+
+async function agregarMateria() {
+    const input = document.getElementById('nuevaMateria');
+    const nombre = input.value.trim();
+    if (!nombre) {
+        input.focus();
+        return;
+    }
+
+    const lista = await cargarMaterias();
+    const yaExiste = lista.some(m => m.toLowerCase() === nombre.toLowerCase());
+    if (yaExiste) {
+        mostrarMensaje('Esa materia ya existe');
+        input.value = '';
+        return;
+    }
+
+    lista.push(nombre);
+    await guardarMaterias(lista);
+    input.value = '';
+    await renderizarMaterias();
+    if (entradaEditandoId === null) document.getElementById('materia').value = nombre;
+    mostrarMensaje('Materia agregada: ' + nombre);
+}
+
+async function eliminarMateria(nombre) {
+    if (!confirm('¿Eliminar la materia "' + nombre + '"?\n\nLas entradas existentes conservarán el texto de la materia, pero ya no aparecerá en las listas.')) return;
+
+    const lista = await cargarMaterias();
+    await guardarMaterias(lista.filter(m => m !== nombre));
+    await renderizarMaterias();
+    await renderizarHistorial();
+    mostrarMensaje('Materia eliminada: ' + nombre);
+}
+
+function togglePanelMaterias() {
+    const panel = document.getElementById('materiasPanel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+document.getElementById('manageMateriasBtn').addEventListener('click', togglePanelMaterias);
+
+document.getElementById('addMateriaBtn').addEventListener('click', agregarMateria);
+
+document.getElementById('nuevaMateria').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        agregarMateria();
+    }
+});
+
+document.getElementById('materiasList').addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-materia-btn')) {
+        eliminarMateria(e.target.dataset.nombre);
+    }
+});
+
+// ---------- Inicio ----------
 
 ponerFechaHoy();
 renderizarHistorial();
+renderizarMaterias();
